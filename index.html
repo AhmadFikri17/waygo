@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WayGo – Smart Navigation Companion for Riders</title>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&family=Orbitron:wght@400;600;700;900&display=swap" rel="stylesheet" />
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            poppins: ['Poppins', 'sans-serif'],
+            orbitron: ['Orbitron', 'sans-serif'],
+          },
+          colors: {
+            neon: '#00d4ff',
+            neongreen: '#00ffaa',
+            dark: '#080c14',
+            darkcard: '#0d1525',
+            darkborder: '#1a2540',
+          },
+          boxShadow: {
+            neon: '0 0 20px rgba(0,212,255,0.5), 0 0 60px rgba(0,212,255,0.2)',
+            neonlg: '0 0 30px rgba(0,212,255,0.7), 0 0 80px rgba(0,212,255,0.3)',
+            card: '0 4px 40px rgba(0,0,0,0.6)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #080c14;
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #080c14; }
+    ::-webkit-scrollbar-thumb { background: #00d4ff44; border-radius: 3px; }
+
+    /* ── Grid noise overlay ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    /* ── Glow text ── */
+    .glow-text {
+      text-shadow: 0 0 20px rgba(0,212,255,0.8), 0 0 60px rgba(0,212,255,0.4);
+    }
+    .glow-text-green {
+      text-shadow: 0 0 20px rgba(0,255,170,0.8), 0 0 60px rgba(0,255,170,0.4);
+    }
+
+    /* ── Gradient text ── */
+    .gradient-text {
+      background: linear-gradient(135deg, #00d4ff 0%, #00ffaa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ── Glassmorphism ── */
+    .glass {
+      background: rgba(13, 21, 37, 0.7);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(0,212,255,0.15);
+    }
+    .glass-light {
+      background: rgba(255,255,255,0.04);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    /* ── Neon border ── */
+    .neon-border {
+      border: 1px solid rgba(0,212,255,0.4);
+      box-shadow: 0 0 15px rgba(0,212,255,0.15), inset 0 0 15px rgba(0,212,255,0.05);
+    }
+
+    /* ── Gradient bg hero ── */
+    .hero-bg {
+      background:
+        radial-gradient(ellipse 80% 60% at 50% -10%, rgba(0,212,255,0.18) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 40% at 80% 60%, rgba(0,255,170,0.08) 0%, transparent 60%),
+        #080c14;
+    }
+
+    /* ── Buttons ── */
+    .btn-primary {
+      background: linear-gradient(135deg, #00d4ff, #00a8cc);
+      color: #080c14;
+      font-weight: 700;
+      border-radius: 8px;
+      padding: 14px 32px;
+      transition: all 0.3s ease;
+      box-shadow: 0 0 20px rgba(0,212,255,0.4);
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-primary::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .btn-primary:hover { box-shadow: 0 0 35px rgba(0,212,255,0.7); transform: translateY(-2px); }
+    .btn-primary:hover::after { opacity: 1; }
+
+    .btn-outline {
+      border: 1px solid rgba(0,212,255,0.6);
+      color: #00d4ff;
+      font-weight: 600;
+      border-radius: 8px;
+      padding: 13px 32px;
+      transition: all 0.3s ease;
+      background: transparent;
+    }
+    .btn-outline:hover {
+      background: rgba(0,212,255,0.1);
+      box-shadow: 0 0 20px rgba(0,212,255,0.3);
+      transform: translateY(-2px);
+    }
+
+    /* ── Feature card ── */
+    .feature-card {
+      background: rgba(13, 21, 37, 0.8);
+      border: 1px solid rgba(0,212,255,0.12);
+      border-radius: 16px;
+      padding: 28px;
+      transition: all 0.4s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .feature-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, #00d4ff, transparent);
+      opacity: 0; transition: opacity 0.4s;
+    }
+    .feature-card:hover {
+      border-color: rgba(0,212,255,0.4);
+      box-shadow: 0 8px 40px rgba(0,212,255,0.15), 0 0 60px rgba(0,212,255,0.05);
+      transform: translateY(-6px);
+    }
+    .feature-card:hover::before { opacity: 1; }
+
+    /* ── Device mockup ── */
+    .device-mockup {
+      position: relative;
+      width: 200px;
+      height: 280px;
+      background: linear-gradient(145deg, #1a2540, #0d1525);
+      border-radius: 20px;
+      border: 2px solid rgba(0,212,255,0.3);
+      box-shadow:
+        0 0 40px rgba(0,212,255,0.3),
+        0 20px 60px rgba(0,0,0,0.6),
+        inset 0 1px 0 rgba(255,255,255,0.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    .device-screen {
+      width: 130px;
+      height: 130px;
+      background: #000;
+      border-radius: 8px;
+      border: 2px solid rgba(0,212,255,0.5);
+      box-shadow: 0 0 20px rgba(0,212,255,0.4), inset 0 0 20px rgba(0,212,255,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* ── Screen scan animation ── */
+    @keyframes scan {
+      0% { top: -10px; }
+      100% { top: 110%; }
+    }
+    .scan-line {
+      position: absolute; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(0,212,255,0.8), transparent);
+      animation: scan 2.5s linear infinite;
+    }
+
+    /* ── Pulse ring ── */
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0,212,255,0.6); }
+      70% { transform: scale(1); box-shadow: 0 0 0 15px rgba(0,212,255,0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0,212,255,0); }
+    }
+    .pulse-ring { animation: pulseRing 2.5s ease-in-out infinite; }
+
+    /* ── Float animation ── */
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-12px); }
+    }
+    .float-anim { animation: float 4s ease-in-out infinite; }
+
+    /* ── Fade in up ── */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in-up { animation: fadeInUp 0.8s ease forwards; }
+    .delay-100 { animation-delay: 0.1s; opacity: 0; }
+    .delay-200 { animation-delay: 0.2s; opacity: 0; }
+    .delay-300 { animation-delay: 0.3s; opacity: 0; }
+    .delay-400 { animation-delay: 0.4s; opacity: 0; }
+    .delay-500 { animation-delay: 0.5s; opacity: 0; }
+    .delay-600 { animation-delay: 0.6s; opacity: 0; }
+
+    /* ── Step line ── */
+    .step-connector {
+      width: 2px;
+      background: linear-gradient(180deg, #00d4ff, rgba(0,212,255,0.1));
+      flex-shrink: 0;
+    }
+
+    /* ── Gallery item ── */
+    .gallery-item {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(0,212,255,0.15);
+      transition: all 0.4s ease;
+      position: relative;
+    }
+    .gallery-item:hover {
+      border-color: rgba(0,212,255,0.5);
+      box-shadow: 0 0 30px rgba(0,212,255,0.2);
+      transform: scale(1.02);
+    }
+    .gallery-item .overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, transparent 50%, rgba(0,212,255,0.15));
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .gallery-item:hover .overlay { opacity: 1; }
+
+    /* ── Pricing card ── */
+    .pricing-card {
+      background: linear-gradient(145deg, rgba(0,212,255,0.06), rgba(0,255,170,0.02));
+      border: 1px solid rgba(0,212,255,0.3);
+      border-radius: 20px;
+      box-shadow: 0 0 60px rgba(0,212,255,0.1);
+    }
+
+    /* ── Navbar ── */
+    .navbar-blur {
+      background: rgba(8,12,20,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(0,212,255,0.1);
+    }
+
+    /* ── Section bg alternates ── */
+    .section-alt { background: rgba(0,212,255,0.02); }
+
+    /* ── Responsive nav toggle ── */
+    #mobile-menu { display: none; }
+    #mobile-menu.open { display: flex; }
+
+    /* ── Video placeholder ── */
+    .video-placeholder {
+      background: linear-gradient(145deg, #0d1525, #080c14);
+      border: 1px solid rgba(0,212,255,0.2);
+      border-radius: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .video-play-btn {
+      width: 72px; height: 72px;
+      background: rgba(0,212,255,0.15);
+      border: 2px solid rgba(0,212,255,0.6);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: all 0.3s;
+      box-shadow: 0 0 30px rgba(0,212,255,0.4);
+    }
+    .video-play-btn:hover {
+      background: rgba(0,212,255,0.3);
+      box-shadow: 0 0 50px rgba(0,212,255,0.7);
+      transform: scale(1.1);
+    }
+
+    /* ── Icon circle ── */
+    .icon-circle {
+      width: 56px; height: 56px;
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(0,212,255,0.1);
+      border: 1px solid rgba(0,212,255,0.25);
+      font-size: 22px;
+      color: #00d4ff;
+      transition: all 0.3s;
+      flex-shrink: 0;
+    }
+    .feature-card:hover .icon-circle {
+      background: rgba(0,212,255,0.2);
+      box-shadow: 0 0 20px rgba(0,212,255,0.3);
+    }
+
+    /* ── Badge ── */
+    .badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 100px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      background: rgba(0,212,255,0.1);
+      border: 1px solid rgba(0,212,255,0.3);
+      color: #00d4ff;
+    }
+
+    /* ── Orbitron font for logo ── */
+    .logo-font { font-family: 'Orbitron', sans-serif; }
+
+    /* ── Horizontal rule ── */
+    .neon-hr {
+      border: none;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(0,212,255,0.4), transparent);
+    }
+
+    /* ── Particles (CSS only) ── */
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      animation: particleFloat linear infinite;
+      pointer-events: none;
+    }
+    @keyframes particleFloat {
+      0% { transform: translateY(0) translateX(0); opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { transform: translateY(-100vh) translateX(20px); opacity: 0; }
+    }
+
+    /* ── Map arrow animation ── */
+    @keyframes arrowBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+    .arrow-blink { animation: arrowBlink 1.5s ease-in-out infinite; }
+
+    /* ── Contact card ── */
+    .contact-card {
+      background: rgba(13, 21, 37, 0.8);
+      border: 1px solid rgba(0,212,255,0.15);
+      border-radius: 14px;
+      transition: all 0.3s ease;
+    }
+    .contact-card:hover {
+      border-color: rgba(0,212,255,0.5);
+      box-shadow: 0 0 25px rgba(0,212,255,0.15);
+      transform: translateY(-4px);
+    }
+  </style>
+</head>
+<body class="font-poppins">
+
+  <!-- ═══════════════════════════ NAVBAR ═══════════════════════════ -->
+  <nav class="navbar-blur fixed top-0 left-0 right-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Logo -->
+        <a href="#hero" class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-neon to-neongreen flex items-center justify-center">
+            <i class="fa-solid fa-location-dot text-dark text-sm"></i>
+          </div>
+          <span class="logo-font text-xl font-bold gradient-text tracking-wider">WayGo</span>
+        </a>
+
+        <!-- Desktop nav -->
+        <div class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-400">
+          <a href="#about" class="hover:text-neon transition-colors">About</a>
+          <a href="#features" class="hover:text-neon transition-colors">Features</a>
+          <a href="#gallery" class="hover:text-neon transition-colors">Gallery</a>
+          <a href="#how-it-works" class="hover:text-neon transition-colors">How It Works</a>
+          <a href="#pricing" class="hover:text-neon transition-colors">Pricing</a>
+          <a href="#contact" class="hover:text-neon transition-colors">Contact</a>
+        </div>
+
+        <!-- CTA -->
+        <div class="hidden md:block">
+          <a href="#pricing" class="btn-primary text-sm">Order Now</a>
+        </div>
+
+        <!-- Mobile toggle -->
+        <button id="nav-toggle" class="md:hidden text-neon text-xl p-2" onclick="toggleMenu()">
+          <i class="fa-solid fa-bars" id="nav-icon"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile menu -->
+    <div id="mobile-menu" class="flex-col gap-1 px-4 pb-4 text-sm font-medium text-slate-300 border-t border-neon/10">
+      <a href="#about" onclick="toggleMenu()" class="block py-2 hover:text-neon transition-colors">About</a>
+      <a href="#features" onclick="toggleMenu()" class="block py-2 hover:text-neon transition-colors">Features</a>
+      <a href="#gallery" onclick="toggleMenu()" class="block py-2 hover:text-neon transition-colors">Gallery</a>
+      <a href="#how-it-works" onclick="toggleMenu()" class="block py-2 hover:text-neon transition-colors">How It Works</a>
+      <a href="#pricing" onclick="toggleMenu()" class="block py-2 hover:text-neon transition-colors">Pricing</a>
+      <a href="#contact" onclick="toggleMenu()" class="block py-2 hover:text-neon transition-colors">Contact</a>
+      <a href="#pricing" onclick="toggleMenu()" class="btn-primary inline-block mt-2 text-center text-sm">Order Now</a>
+    </div>
+  </nav>
+
+  <!-- ═══════════════════════════ HERO ═══════════════════════════ -->
+  <section id="hero" class="hero-bg min-h-screen flex items-center pt-16 relative overflow-hidden">
+
+    <!-- Particles -->
+    <div class="absolute inset-0 pointer-events-none overflow-hidden">
+      <div class="particle" style="width:3px;height:3px;background:#00d4ff;left:15%;animation-duration:12s;animation-delay:0s;"></div>
+      <div class="particle" style="width:2px;height:2px;background:#00ffaa;left:35%;animation-duration:18s;animation-delay:3s;"></div>
+      <div class="particle" style="width:2px;height:2px;background:#00d4ff;left:60%;animation-duration:14s;animation-delay:6s;"></div>
+      <div class="particle" style="width:3px;height:3px;background:#00ffaa;left:80%;animation-duration:16s;animation-delay:1s;"></div>
+      <div class="particle" style="width:2px;height:2px;background:#00d4ff;left:50%;animation-duration:20s;animation-delay:8s;"></div>
+      <div class="particle" style="width:1px;height:1px;background:#fff;left:25%;animation-duration:22s;animation-delay:4s;"></div>
+      <div class="particle" style="width:2px;height:2px;background:#00d4ff;left:70%;animation-duration:15s;animation-delay:2s;"></div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 w-full">
+      <div class="flex flex-col lg:flex-row items-center gap-16">
+
+        <!-- Text -->
+        <div class="flex-1 text-center lg:text-left">
+          <div class="badge fade-in-up delay-100 inline-block mb-6">
+            <i class="fa-solid fa-microchip mr-2"></i>ESP32 Smart Device
+          </div>
+
+          <h1 class="logo-font text-5xl sm:text-6xl lg:text-7xl font-black mb-4 fade-in-up delay-200">
+            <span class="gradient-text glow-text">WayGo</span>
+          </h1>
+
+          <h2 class="text-xl sm:text-2xl lg:text-3xl font-semibold text-slate-200 mb-6 fade-in-up delay-300 leading-tight">
+            Smart Navigation Companion<br class="hidden sm:block" />
+            <span class="text-neon">for Riders</span>
+          </h2>
+
+          <p class="text-slate-400 text-base sm:text-lg max-w-lg mx-auto lg:mx-0 mb-10 fade-in-up delay-400 leading-relaxed">
+            WayGo menghadirkan arah navigasi Google Maps langsung ke perangkat TFT 1.3” di motormu — praktis, aman, dan tetap fokus saat berkendara.
+          </p>
+
+          <div class="flex flex-wrap gap-4 justify-center lg:justify-start fade-in-up delay-500">
+            <a href="#video-section" class="btn-outline flex items-center gap-2">
+              <i class="fa-solid fa-circle-play"></i> Watch Demo
+            </a>
+            <a href="#pricing" class="btn-primary flex items-center gap-2">
+              <i class="fa-solid fa-bag-shopping"></i> Order Now
+            </a>
+          </div>
+
+          <!-- Stats strip -->
+          <div class="flex flex-wrap gap-6 mt-12 justify-center lg:justify-start fade-in-up delay-600">
+            <div class="text-center">
+              <div class="text-2xl font-bold text-neon logo-font">ESP32</div>
+              <div class="text-xs text-slate-500 mt-1">Processor</div>
+            </div>
+            <div class="w-px bg-neon/20 self-stretch"></div>
+            <div class="text-center">
+              <div class="text-2xl font-bold text-neon logo-font">1.3"</div>
+              <div class="text-xs text-slate-500 mt-1">TFT Display</div>
+            </div>
+            <div class="w-px bg-neon/20 self-stretch"></div>
+            <div class="text-center">
+              <div class="text-2xl font-bold text-neon logo-font">BLE</div>
+              <div class="text-xs text-slate-500 mt-1">Wireless</div>
+            </div>
+            <div class="w-px bg-neon/20 self-stretch"></div>
+            <div class="text-center">
+              <div class="text-2xl font-bold text-neon logo-font">USB-C</div>
+              <div class="text-xs text-slate-500 mt-1">Charging</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Device Illustration -->
+        <div class="flex-1 flex items-center justify-center">
+          <div class="float-anim relative">
+
+            <!-- Glow background -->
+            <div class="absolute inset-0 rounded-full blur-3xl bg-neon/10 scale-150"></div>
+
+            <!-- Main device -->
+            <div class="device-mockup pulse-ring relative z-10">
+              <!-- Top button -->
+              <div class="absolute -right-1 top-12 w-1.5 h-8 bg-gradient-to-b from-slate-600 to-slate-800 rounded-r-md border-r border-neon/30"></div>
+              <!-- Side charging port -->
+              <div class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-12 h-1.5 bg-gradient-to-r from-slate-800 via-neon/40 to-slate-800 rounded-b-md"></div>
+
+              <!-- Screen area -->
+              <div class="device-screen">
+                <div class="scan-line"></div>
+                <!-- Nav display mockup -->
+                <div class="relative z-10 text-center px-2">
+                  <div class="text-neon text-xs font-bold logo-font mb-1">NAVIGATE</div>
+                  <div class="arrow-blink text-4xl mb-1">
+                    <i class="fa-solid fa-arrow-up text-neon" style="text-shadow: 0 0 15px #00d4ff;"></i>
+                  </div>
+                  <div class="text-white text-xs font-semibold">200 m</div>
+                  <div class="text-slate-400" style="font-size:9px;">Jl. Merdeka Utara</div>
+                  <div class="mt-2 flex gap-1 justify-center">
+                    <div class="w-1.5 h-1.5 rounded-full bg-neon animate-pulse"></div>
+                    <div class="w-1.5 h-1.5 rounded-full bg-neon/50"></div>
+                    <div class="w-1.5 h-1.5 rounded-full bg-neon/30"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Brand label -->
+              <div class="text-center">
+                <div class="logo-font text-neon text-sm font-bold tracking-widest glow-text">WAYGO</div>
+                <div class="text-slate-500 text-xs">Smart Nav v1.0</div>
+              </div>
+
+              <!-- LED indicator -->
+              <div class="flex gap-2 items-center">
+                <div class="w-2 h-2 rounded-full bg-neongreen animate-pulse" style="box-shadow: 0 0 8px #00ffaa;"></div>
+                <span class="text-slate-500 text-xs">Connected</span>
+              </div>
+            </div>
+
+            <!-- Orbiting badge -->
+            <div class="absolute -top-6 -right-4 glass rounded-xl px-3 py-2 text-xs text-neon font-semibold border border-neon/30 z-20">
+              <i class="fa-brands fa-google mr-1"></i>Maps Ready
+            </div>
+            <div class="absolute -bottom-4 -left-6 glass rounded-xl px-3 py-2 text-xs text-neongreen font-semibold border border-neongreen/30 z-20">
+              <i class="fa-solid fa-battery-three-quarters mr-1"></i>Rechargeable
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Bottom fade -->
+    <div class="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-dark to-transparent"></div>
+  </section>
+
+  <!-- ═══════════════════════════ VIDEO SECTION ═══════════════════════════ -->
+  <section id="video-section" class="py-20 relative">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-10">
+        <span class="badge mb-4 inline-block">Demo Video</span>
+        <h2 class="text-3xl sm:text-4xl font-bold text-white mb-3">Lihat WayGo Beraksi</h2>
+        <p class="text-slate-400">Saksikan bagaimana WayGo mengubah cara berkendara dengan navigasi yang simpel dan praktis.</p>
+      </div>
+
+      <!-- Video placeholder -->
+      <div class="video-placeholder aspect-video flex items-center justify-center relative">
+        <!-- Background pattern -->
+        <div class="absolute inset-0 opacity-10"
+          style="background-image: repeating-linear-gradient(45deg, #00d4ff 0, #00d4ff 1px, transparent 0, transparent 50%); background-size: 20px 20px;">
+        </div>
+        <div class="absolute inset-0 bg-gradient-to-br from-neon/5 to-neongreen/5"></div>
+
+        <div class="relative z-10 w-full h-full">
+            <video controls
+                class="w-full h-full object-cover rounded-2xl"
+                poster="assets/thumbnail.jpg">
+                <source src="assets/video.mp4" type="video/mp4">
+                Browser Anda tidak mendukung video.
+            </video>
+        </div>
+
+        <!-- Corner decorations -->
+        <div class="absolute top-4 left-4 w-6 h-6 border-l-2 border-t-2 border-neon/50 rounded-tl-sm"></div>
+        <div class="absolute top-4 right-4 w-6 h-6 border-r-2 border-t-2 border-neon/50 rounded-tr-sm"></div>
+        <div class="absolute bottom-4 left-4 w-6 h-6 border-l-2 border-b-2 border-neon/50 rounded-bl-sm"></div>
+        <div class="absolute bottom-4 right-4 w-6 h-6 border-r-2 border-b-2 border-neon/50 rounded-br-sm"></div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="neon-hr mx-8" />
+
+  <!-- ═══════════════════════════ ABOUT ═══════════════════════════ -->
+  <section id="about" class="py-24 relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col lg:flex-row items-center gap-16">
+
+        <!-- Spec cards column -->
+        <div class="flex-1 grid grid-cols-2 gap-4">
+          <div class="neon-border rounded-2xl p-5 text-center glass">
+            <div class="text-3xl font-black gradient-text logo-font mb-1">ESP32</div>
+            <div class="text-xs text-slate-400 font-medium">Dual-Core Processor<br/>240 MHz + BLE/WiFi</div>
+          </div>
+          <div class="neon-border rounded-2xl p-5 text-center glass">
+            <div class="text-3xl font-black gradient-text logo-font mb-1">1.3"</div>
+            <div class="text-xs text-slate-400 font-medium">TFT LCD Display<br/>240×240 px IPS</div>
+          </div>
+          <div class="neon-border rounded-2xl p-5 text-center glass">
+            <div class="text-3xl font-black gradient-text logo-font mb-1">BLE</div>
+            <div class="text-xs text-slate-400 font-medium">Bluetooth Low Energy<br/>Chronos App</div>
+          </div>
+          <div class="neon-border rounded-2xl p-5 text-center glass">
+            <div class="text-3xl font-black gradient-text logo-font mb-1">USB</div>
+            <div class="text-xs text-slate-400 font-medium">Rechargeable Battery<br/>USB-C Charging</div>
+          </div>
+
+          <!-- Big spec -->
+          <div class="col-span-2 neon-border rounded-2xl p-5 glass flex items-center gap-4">
+            <div class="icon-circle text-2xl"><i class="fa-brands fa-android"></i></div>
+            <div>
+              <div class="text-white font-bold">Chronos App Compatible</div>
+              <div class="text-slate-400 text-sm">Terhubung langsung dengan Google Maps di Android. Kirim navigasi ke WayGo dalam hitungan detik.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Text -->
+        <div class="flex-1">
+          <span class="badge inline-block mb-6">Tentang Produk</span>
+          <h2 class="text-4xl sm:text-5xl font-bold text-white mb-6 leading-tight">
+            Kenali <span class="gradient-text">WayGo</span> —<br/>
+            Navigasi Cerdas di Genggamanmu
+          </h2>
+          <p class="text-slate-400 leading-relaxed mb-8">
+            WayGo adalah perangkat navigasi pintar yang didesain untuk pengendara motor dan sepeda. Didukung oleh chip <strong class="text-neon">ESP32</strong> bertenaga tinggi, WayGo menampilkan arah navigasi dari <strong class="text-neon">Google Maps</strong> langsung ke layar <strong class="text-neon">TFT 1.3 inch</strong> melalui aplikasi <strong class="text-neon">Chronos</strong> di Android.
+          </p>
+          <p class="text-slate-400 leading-relaxed mb-8">
+            Tidak perlu lagi sering melirik smartphone saat berkendara. WayGo hadir sebagai teman setia di perjalananmu — <strong class="text-white">portable, ringan, dan bisa dicas ulang</strong>. Cocok untuk rider harian maupun pecinta turing.
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <span class="px-4 py-2 rounded-full border border-neon/30 text-neon text-sm font-medium bg-neon/5">
+              <i class="fa-solid fa-motorcycle mr-2"></i>Motor & Sepeda
+            </span>
+            <span class="px-4 py-2 rounded-full border border-neongreen/30 text-neongreen text-sm font-medium bg-neongreen/5">
+              <i class="fa-solid fa-plug-circle-bolt mr-2"></i>Rechargeable
+            </span>
+            <span class="px-4 py-2 rounded-full border border-neon/30 text-neon text-sm font-medium bg-neon/5">
+              <i class="fa-solid fa-shield-halved mr-2"></i>Prototype Innovation
+            </span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <hr class="neon-hr mx-8" />
+
+  <!-- ═══════════════════════════ FEATURES ═══════════════════════════ -->
+  <section id="features" class="py-24 section-alt relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16">
+        <span class="badge inline-block mb-4">Fitur Unggulan</span>
+        <h2 class="text-4xl sm:text-5xl font-bold text-white mb-4">Dirancang untuk <span class="gradient-text">Pengendara Modern</span></h2>
+        <p class="text-slate-400 max-w-xl mx-auto">Setiap fitur dipikirkan dengan matang untuk memberikan pengalaman navigasi terbaik di jalan.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+        <!-- Card 1 -->
+        <div class="feature-card">
+          <div class="icon-circle mb-4"><i class="fa-solid fa-map-location-dot"></i></div>
+          <h3 class="text-lg font-bold text-white mb-2">Real-time Navigation</h3>
+          <p class="text-slate-400 text-sm leading-relaxed">Arah navigasi dari Google Maps ditampilkan secara real-time di layar WayGo. Belok kiri, belok kanan, atau lurus — semua tampil jelas.</p>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="feature-card">
+          <div class="icon-circle mb-4"><i class="fa-solid fa-box-open"></i></div>
+          <h3 class="text-lg font-bold text-white mb-2">Portable Device</h3>
+          <p class="text-slate-400 text-sm leading-relaxed">Desain ringkas dan ringan, mudah dibawa ke mana saja. Pasang di motor atau sepedamu, atau masukkan ke saku dengan mudah.</p>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="feature-card">
+          <div class="icon-circle mb-4"><i class="fa-solid fa-battery-full"></i></div>
+          <h3 class="text-lg font-bold text-white mb-2">Rechargeable Battery</h3>
+          <p class="text-slate-400 text-sm leading-relaxed">Baterai isi ulang yang tahan lama. Isi daya via USB-C, dan WayGo siap menemanimu dalam perjalanan panjang.</p>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="feature-card">
+          <div class="icon-circle mb-4"><i class="fa-solid fa-display"></i></div>
+          <h3 class="text-lg font-bold text-white mb-2">TFT Display 1.3"</h3>
+          <p class="text-slate-400 text-sm leading-relaxed">Layar TFT LCD 1.3 inch beresolusi 240×240 px dengan tampilan jernih dan terang — mudah dibaca meski di bawah sinar matahari langsung.</p>
+        </div>
+
+        <!-- Card 5 -->
+        <div class="feature-card">
+          <div class="icon-circle mb-4"><i class="fa-brands fa-android"></i></div>
+          <h3 class="text-lg font-bold text-white mb-2">Android Integration</h3>
+          <p class="text-slate-400 text-sm leading-relaxed">Terhubung dengan smartphone Android melalui aplikasi Chronos via Bluetooth. Setup mudah, koneksi stabil selama berkendara.</p>
+        </div>
+
+        <!-- Card 6 -->
+        <div class="feature-card">
+          <div class="icon-circle mb-4"><i class="fa-solid fa-circle-check"></i></div>
+          <h3 class="text-lg font-bold text-white mb-2">Easy to Use</h3>
+          <p class="text-slate-400 text-sm leading-relaxed">Tidak perlu keahlian teknis. Instal aplikasi, pair dengan WayGo, buka Google Maps, dan navigasimu langsung tampil. Semudah itu!</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════ GALLERY ═══════════════════════════ -->
+  <section id="gallery" class="py-24 relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16">
+        <span class="badge inline-block mb-4">Product Gallery</span>
+        <h2 class="text-4xl sm:text-5xl font-bold text-white mb-4">Lihat <span class="gradient-text">Lebih Dekat</span></h2>
+        <p class="text-slate-400 max-w-xl mx-auto">Desain compact dan elegan yang pas untuk gaya hidup aktif pengendara.</p>
+      </div>
+
+      <!-- Gallery grid -->
+      <div class="grid grid-cols-2 lg:grid-cols-3 gap-4">
+
+        <!-- Large item -->
+        <div class="gallery-item col-span-2 lg:col-span-1 row-span-2">
+          <div class="overlay"></div>
+          <img src="assets/front.jpeg"
+               alt="WayGo Device Front" class="w-full h-full object-cover" style="min-height:280px;" />
+          <div class="absolute bottom-3 left-3 glass rounded-lg px-3 py-1.5 text-xs text-neon font-semibold">Front View</div>
+        </div>
+
+        <div class="gallery-item">
+          <div class="overlay"></div>
+          <img src="assets/screen.jpeg"
+               alt="WayGo Screen" class="w-full h-full object-cover" style="min-height:140px;" />
+          <div class="absolute bottom-3 left-3 glass rounded-lg px-3 py-1.5 text-xs text-neon font-semibold">TFT Screen</div>
+        </div>
+
+        <div class="gallery-item">
+          <div class="overlay"></div>
+          <img src="assets/side.jpeg"
+               alt="WayGo Side" class="w-full h-full object-cover" style="min-height:140px;" />
+          <div class="absolute bottom-3 left-3 glass rounded-lg px-3 py-1.5 text-xs text-neongreen font-semibold">Side Profile</div>
+        </div>
+
+        <div class="gallery-item">
+          <div class="overlay"></div>
+          <img src="assets/motorcycle.jpeg"
+               alt="WayGo on motorcycle" class="w-full h-full object-cover" style="min-height:140px;" />
+          <div class="absolute bottom-3 left-3 glass rounded-lg px-3 py-1.5 text-xs text-neon font-semibold">On Motorcycle</div>
+        </div>
+
+        <div class="gallery-item">
+          <div class="overlay"></div>
+          <img src="assets/navigasi.jpeg"
+               alt="WayGo navigation" class="w-full h-full object-cover" style="min-height:140px;" />
+          <div class="absolute bottom-3 left-3 glass rounded-lg px-3 py-1.5 text-xs text-neongreen font-semibold">Navigation UI</div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <hr class="neon-hr mx-8" />
+
+  <!-- ═══════════════════════════ HOW IT WORKS ═══════════════════════════ -->
+  <section id="how-it-works" class="py-24 section-alt relative">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16">
+        <span class="badge inline-block mb-4">Cara Kerja</span>
+        <h2 class="text-4xl sm:text-5xl font-bold text-white mb-4">Setup <span class="gradient-text">4 Langkah</span> Mudah</h2>
+        <p class="text-slate-400 max-w-xl mx-auto">Dari box ke navigasi hanya dalam beberapa menit. Semua orang bisa menggunakannya.</p>
+      </div>
+
+      <!-- Steps - Desktop timeline -->
+      <div class="hidden md:flex flex-col gap-0">
+
+        <!-- Step 1 -->
+        <div class="flex items-start gap-8">
+          <div class="flex flex-col items-center" style="width:72px; flex-shrink:0;">
+            <div class="w-14 h-14 rounded-full border-2 border-neon flex items-center justify-center bg-neon/10 text-neon text-xl font-bold logo-font" style="box-shadow: 0 0 20px rgba(0,212,255,0.4);">01</div>
+            <div class="step-connector flex-1 mt-2" style="height:80px;"></div>
+          </div>
+          <div class="neon-border rounded-2xl p-6 glass flex-1 mb-2">
+            <div class="flex items-center gap-4 mb-2">
+              <div class="icon-circle"><i class="fa-brands fa-google"></i></div>
+              <h3 class="text-xl font-bold text-white">Buka Google Maps</h3>
+            </div>
+            <p class="text-slate-400">Buka aplikasi Google Maps di smartphone Android-mu dan masukkan destinasi tujuan seperti biasa. Aktifkan navigasi dan biarkan Maps memandu.</p>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="flex items-start gap-8">
+          <div class="flex flex-col items-center" style="width:72px; flex-shrink:0;">
+            <div class="w-14 h-14 rounded-full border-2 border-neon flex items-center justify-center bg-neon/10 text-neon text-xl font-bold logo-font" style="box-shadow: 0 0 20px rgba(0,212,255,0.4);">02</div>
+            <div class="step-connector flex-1 mt-2" style="height:80px;"></div>
+          </div>
+          <div class="neon-border rounded-2xl p-6 glass flex-1 mb-2">
+            <div class="flex items-center gap-4 mb-2">
+              <div class="icon-circle"><i class="fa-brands fa-android"></i></div>
+              <h3 class="text-xl font-bold text-white">Hubungkan Chronos</h3>
+            </div>
+            <p class="text-slate-400">Buka aplikasi Chronos di Android dan hubungkan ke perangkat WayGo melalui Bluetooth. Koneksi terjadi secara otomatis setelah pairing pertama.</p>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="flex items-start gap-8">
+          <div class="flex flex-col items-center" style="width:72px; flex-shrink:0;">
+            <div class="w-14 h-14 rounded-full border-2 border-neon flex items-center justify-center bg-neon/10 text-neon text-xl font-bold logo-font" style="box-shadow: 0 0 20px rgba(0,212,255,0.4);">03</div>
+            <div class="step-connector flex-1 mt-2" style="height:80px;"></div>
+          </div>
+          <div class="neon-border rounded-2xl p-6 glass flex-1 mb-2">
+            <div class="flex items-center gap-4 mb-2">
+              <div class="icon-circle"><i class="fa-solid fa-wifi"></i></div>
+              <h3 class="text-xl font-bold text-white">WayGo Menerima Data</h3>
+            </div>
+            <p class="text-slate-400">WayGo secara otomatis menerima data arah navigasi dari Google Maps melalui Chronos via koneksi Bluetooth. Semua proses berlangsung di background tanpa mengganggu.</p>
+          </div>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="flex items-start gap-8">
+          <div class="flex flex-col items-center" style="width:72px; flex-shrink:0;">
+            <div class="w-14 h-14 rounded-full border-2 border-neongreen flex items-center justify-center text-xl font-bold logo-font text-neongreen" style="background: rgba(0,255,170,0.1); box-shadow: 0 0 20px rgba(0,255,170,0.4);">04</div>
+          </div>
+          <div class="rounded-2xl p-6 flex-1" style="border:1px solid rgba(0,255,170,0.3); background: rgba(0,255,170,0.04);">
+            <div class="flex items-center gap-4 mb-2">
+              <div class="icon-circle" style="background:rgba(0,255,170,0.1);border-color:rgba(0,255,170,0.3);color:#00ffaa;"><i class="fa-solid fa-display"></i></div>
+              <h3 class="text-xl font-bold text-white">Navigasi Tampil di Layar!</h3>
+            </div>
+            <p class="text-slate-400">Arah navigasi kini tampil langsung di layar TFT WayGo. Panah arah, jarak ke belokan, dan nama jalan — semua terbaca jelas tanpa perlu menyentuh smartphone.</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Steps - Mobile cards -->
+      <div class="flex md:hidden flex-col gap-4">
+        <div class="neon-border rounded-2xl p-5 glass">
+          <div class="flex items-center gap-3 mb-2">
+            <div class="text-2xl font-black text-neon logo-font">01</div>
+            <div class="icon-circle w-10 h-10 text-base"><i class="fa-brands fa-google"></i></div>
+            <h3 class="font-bold text-white">Buka Google Maps</h3>
+          </div>
+          <p class="text-slate-400 text-sm">Masukkan destinasi dan aktifkan navigasi turn-by-turn di Maps.</p>
+        </div>
+        <div class="neon-border rounded-2xl p-5 glass">
+          <div class="flex items-center gap-3 mb-2">
+            <div class="text-2xl font-black text-neon logo-font">02</div>
+            <div class="icon-circle w-10 h-10 text-base"><i class="fa-brands fa-android"></i></div>
+            <h3 class="font-bold text-white">Hubungkan Chronos</h3>
+          </div>
+          <p class="text-slate-400 text-sm">Buka Chronos App dan pair dengan WayGo via Bluetooth.</p>
+        </div>
+        <div class="neon-border rounded-2xl p-5 glass">
+          <div class="flex items-center gap-3 mb-2">
+            <div class="text-2xl font-black text-neon logo-font">03</div>
+            <div class="icon-circle w-10 h-10 text-base"><i class="fa-solid fa-wifi"></i></div>
+            <h3 class="font-bold text-white">WayGo Terima Data</h3>
+          </div>
+          <p class="text-slate-400 text-sm">Data navigasi dikirim otomatis ke WayGo di latar belakang.</p>
+        </div>
+        <div class="rounded-2xl p-5" style="border:1px solid rgba(0,255,170,0.3); background: rgba(0,255,170,0.04);">
+          <div class="flex items-center gap-3 mb-2">
+            <div class="text-2xl font-black logo-font text-neongreen">04</div>
+            <div class="icon-circle w-10 h-10 text-base" style="background:rgba(0,255,170,0.1);border-color:rgba(0,255,170,0.3);color:#00ffaa;"><i class="fa-solid fa-display"></i></div>
+            <h3 class="font-bold text-white">Navigasi Tampil!</h3>
+          </div>
+          <p class="text-slate-400 text-sm">Arah navigasi tampil jelas di layar TFT 1.3 inch WayGo.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <hr class="neon-hr mx-8" />
+
+  <!-- ═══════════════════════════ PRICING ═══════════════════════════ -->
+  <section id="pricing" class="py-24 relative">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <span class="badge inline-block mb-6">Harga & Pemesanan</span>
+      <h2 class="text-4xl sm:text-5xl font-bold text-white mb-4">Dapatkan <span class="gradient-text">WayGo</span> Sekarang</h2>
+      <p class="text-slate-400 mb-16 max-w-lg mx-auto">Edisi terbatas prototype. Jadilah yang pertama memiliki perangkat navigasi pintar ini.</p>
+
+      <div class="pricing-card p-8 sm:p-12 mx-auto max-w-lg relative overflow-hidden">
+        <!-- Background glow -->
+        <div class="absolute inset-0 bg-gradient-to-br from-neon/5 to-neongreen/5 pointer-events-none"></div>
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-1 bg-gradient-to-r from-transparent via-neon to-transparent rounded-b-full"></div>
+
+        <!-- Badge -->
+        <div class="inline-block px-4 py-1.5 rounded-full text-xs font-bold mb-6 text-dark" style="background: linear-gradient(90deg, #00d4ff, #00ffaa);">
+          🚀 PROTOTYPE INNOVATION PRODUCT
+        </div>
+
+        <!-- Price -->
+        <div class="mb-2">
+          <span class="text-slate-500 text-lg line-through mr-2">Rp 400.000</span>
+          <span class="text-xs bg-neon/20 text-neon rounded-full px-2 py-0.5 font-bold">PROMO</span>
+        </div>
+        <div class="mb-6">
+          <span class="text-5xl sm:text-6xl font-black gradient-text logo-font">Rp 300.000</span>
+          <span class="text-slate-400 text-sm">/unit</span>
+        </div>
+
+        <!-- Features list -->
+        <ul class="text-left space-y-3 mb-10">
+          <li class="flex items-center gap-3 text-slate-300 text-sm">
+            <i class="fa-solid fa-circle-check text-neongreen"></i>
+            Perangkat WayGo (ESP32 + TFT 1.3") siap pakai
+          </li>
+          <li class="flex items-center gap-3 text-slate-300 text-sm">
+            <i class="fa-solid fa-circle-check text-neongreen"></i>
+            Baterai Rechargeable (USB-C)
+          </li>
+          <li class="flex items-center gap-3 text-slate-300 text-sm">
+            <i class="fa-solid fa-circle-check text-neongreen"></i>
+            Panduan setup & koneksi Chronos App
+          </li>
+          <li class="flex items-center gap-3 text-slate-300 text-sm">
+            <i class="fa-solid fa-circle-check text-neongreen"></i>
+            Support teknis via WhatsApp
+          </li>
+          <li class="flex items-center gap-3 text-slate-300 text-sm">
+            <i class="fa-solid fa-circle-check text-neongreen"></i>
+            Update firmware gratis (v1.x)
+          </li>
+        </ul>
+
+        <!-- CTA -->
+        <a href="https://wa.me/6282141698654?text=Halo%2C%20saya%20mau%20order%20WayGo!" target="_blank" class="btn-primary w-full flex items-center justify-center gap-2 text-base">
+          <i class="fa-brands fa-whatsapp text-lg"></i> Order via WhatsApp
+        </a>
+        <p class="text-slate-600 text-xs mt-4">Stok terbatas · Pengiriman seluruh Indonesia</p>
+      </div>
+    </div>
+  </section>
+
+  <hr class="neon-hr mx-8" />
+
+  <!-- ═══════════════════════════ CONTACT ═══════════════════════════ -->
+  <section id="contact" class="py-24 section-alt relative">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16">
+        <span class="badge inline-block mb-4">Hubungi Kami</span>
+        <h2 class="text-4xl sm:text-5xl font-bold text-white mb-4">Ada Pertanyaan? <span class="gradient-text">Kontak Kami</span></h2>
+        <p class="text-slate-400">Kami siap membantu! Hubungi kami melalui platform favoritmu.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+
+        <!-- Instagram -->
+        <a href="https://instagram.com/waygo.id" target="_blank" class="contact-card p-6 text-center group block">
+          <div class="w-14 h-14 rounded-2xl mx-auto mb-4 flex items-center justify-center text-2xl transition-all group-hover:scale-110"
+               style="background: linear-gradient(135deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);">
+            <i class="fa-brands fa-instagram text-white"></i>
+          </div>
+          <div class="font-bold text-white mb-1">Instagram</div>
+          <div class="text-neon text-sm">@waygo.id</div>
+        </a>
+
+        <!-- TikTok -->
+        <a href="https://tiktok.com/@waygo.id" target="_blank" class="contact-card p-6 text-center group block">
+          <div class="w-14 h-14 rounded-2xl mx-auto mb-4 flex items-center justify-center text-2xl transition-all group-hover:scale-110 bg-black border border-white/10">
+            <i class="fa-brands fa-tiktok text-white"></i>
+          </div>
+          <div class="font-bold text-white mb-1">TikTok</div>
+          <div class="text-neon text-sm">@waygo.id</div>
+        </a>
+
+        <!-- WhatsApp -->
+        <a href="https://wa.me/6282141698654" target="_blank" class="contact-card p-6 text-center group block">
+          <div class="w-14 h-14 rounded-2xl mx-auto mb-4 flex items-center justify-center text-2xl transition-all group-hover:scale-110"
+               style="background: #25d366;">
+            <i class="fa-brands fa-whatsapp text-white"></i>
+          </div>
+          <div class="font-bold text-white mb-1">WhatsApp</div>
+          <div class="text-neon text-sm">+62 821-4168-8654</div>
+        </a>
+
+        <!-- Email -->
+        <a href="mailto:hello@waygo.id" class="contact-card p-6 text-center group block">
+          <div class="w-14 h-14 rounded-2xl mx-auto mb-4 flex items-center justify-center text-2xl transition-all group-hover:scale-110"
+               style="background: linear-gradient(135deg, #00d4ff, #0088cc);">
+            <i class="fa-solid fa-envelope text-white"></i>
+          </div>
+          <div class="font-bold text-white mb-1">Email</div>
+          <div class="text-neon text-sm">hello@waygo.id</div>
+        </a>
+
+      </div>
+
+      <!-- Extra CTA -->
+      <div class="mt-12 text-center glass neon-border rounded-2xl p-8">
+        <h3 class="text-xl font-bold text-white mb-2">Tertarik Berkolaborasi?</h3>
+        <p class="text-slate-400 mb-6 text-sm">Kami terbuka untuk reseller, distributor, dan kolaborasi komunitas rider.</p>
+        <a href="mailto:hello@waygo.id" class="btn-outline inline-flex items-center gap-2">
+          <i class="fa-solid fa-paper-plane"></i> Kirim Email
+        </a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════ FOOTER ═══════════════════════════ -->
+  <footer class="border-t border-neon/10 py-12 relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+
+        <!-- Logo -->
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-neon to-neongreen flex items-center justify-center">
+            <i class="fa-solid fa-location-dot text-dark"></i>
+          </div>
+          <div>
+            <div class="logo-font text-lg font-bold gradient-text">WayGo</div>
+            <div class="text-slate-600 text-xs">Smart Navigation Device</div>
+          </div>
+        </div>
+
+        <!-- Nav links -->
+        <div class="flex flex-wrap gap-6 text-sm text-slate-500 justify-center">
+          <a href="#about" class="hover:text-neon transition-colors">About</a>
+          <a href="#features" class="hover:text-neon transition-colors">Features</a>
+          <a href="#how-it-works" class="hover:text-neon transition-colors">How It Works</a>
+          <a href="#pricing" class="hover:text-neon transition-colors">Pricing</a>
+          <a href="#contact" class="hover:text-neon transition-colors">Contact</a>
+        </div>
+
+        <!-- Social icons -->
+        <div class="flex items-center gap-3">
+          <a href="https://instagram.com/waygo.id" target="_blank"
+             class="w-9 h-9 rounded-lg border border-neon/20 flex items-center justify-center text-slate-400 hover:text-neon hover:border-neon/50 transition-all">
+            <i class="fa-brands fa-instagram text-sm"></i>
+          </a>
+          <a href="https://tiktok.com/@waygo.id" target="_blank"
+             class="w-9 h-9 rounded-lg border border-neon/20 flex items-center justify-center text-slate-400 hover:text-neon hover:border-neon/50 transition-all">
+            <i class="fa-brands fa-tiktok text-sm"></i>
+          </a>
+          <a href="https://wa.me/6281234567890" target="_blank"
+             class="w-9 h-9 rounded-lg border border-neon/20 flex items-center justify-center text-slate-400 hover:text-neon hover:border-neon/50 transition-all">
+            <i class="fa-brands fa-whatsapp text-sm"></i>
+          </a>
+        </div>
+      </div>
+
+      <hr class="neon-hr my-8" />
+
+      <div class="text-center text-slate-600 text-sm">
+        © 2026 WayGo Technology · Made with <span class="text-neon">♥</span> in Indonesia · Prototype Innovation Product
+      </div>
+    </div>
+  </footer>
+
+  <!-- ═══════════════════════════ BACK TO TOP ═══════════════════════════ -->
+  <button id="back-to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})"
+    class="fixed bottom-6 right-6 z-40 w-11 h-11 rounded-xl border border-neon/40 bg-dark/80 backdrop-blur flex items-center justify-center text-neon transition-all hover:border-neon hover:bg-neon/10"
+    style="display:none; box-shadow: 0 0 15px rgba(0,212,255,0.3);">
+    <i class="fa-solid fa-arrow-up text-sm"></i>
+  </button>
+
+  <script>
+    // Mobile menu toggle
+    function toggleMenu() {
+      const menu = document.getElementById('mobile-menu');
+      const icon = document.getElementById('nav-icon');
+      menu.classList.toggle('open');
+      icon.classList.toggle('fa-bars');
+      icon.classList.toggle('fa-xmark');
+    }
+
+    // Back to top button
+    const backBtn = document.getElementById('back-to-top');
+    window.addEventListener('scroll', () => {
+      backBtn.style.display = window.scrollY > 400 ? 'flex' : 'none';
+    });
+
+    // Intersection Observer for fade-in animations
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity = '1';
+          entry.target.style.transform = 'translateY(0)';
+          entry.target.style.transition = 'opacity 0.7s ease, transform 0.7s ease';
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.feature-card, .contact-card, .gallery-item').forEach(el => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(20px)';
+      observer.observe(el);
+    });
+  </script>
+</body>
+</html>
